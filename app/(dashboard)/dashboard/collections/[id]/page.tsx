@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { formatCurrency } from "@/lib/utils/currency";
 import { COLLECTION_CATEGORIES } from "@/lib/collections/categories";
+import { CollectionCoverField } from "@/components/collections/CollectionCoverField";
 import { PayoutAmountModal } from "@/components/payments/payout-amount-modal";
 import {
   PayoutSuccessModal,
@@ -82,8 +83,11 @@ interface DetailResponse {
   payoutReadiness: PayoutReadiness;
 }
 
-const toDateInput = (value: string | null) =>
-  value ? new Date(value).toISOString().slice(0, 10) : "";
+const toDateInput = (value: string | null) => {
+  if (!value) return "";
+  const match = String(value).match(/^(\d{4}-\d{2}-\d{2})/);
+  return match ? match[1] : "";
+};
 
 export default function DashboardCollectionDetailPage() {
   const params = useParams();
@@ -104,7 +108,6 @@ export default function DashboardCollectionDetailPage() {
     coverImage: "",
     targetAmount: "",
     dueAt: "",
-    isPublic: true,
   });
 
   const load = async () => {
@@ -123,7 +126,6 @@ export default function DashboardCollectionDetailPage() {
       coverImage: collection.coverImage || "",
       targetAmount: collection.targetAmount || "",
       dueAt: toDateInput(collection.dueAt),
-      isPublic: collection.isPublic,
     });
   };
 
@@ -151,7 +153,6 @@ export default function DashboardCollectionDetailPage() {
           coverImage: form.coverImage,
           targetAmount: form.targetAmount,
           dueAt: form.dueAt || null,
-          isPublic: form.isPublic,
         }),
       });
       const data = await response.json();
@@ -264,9 +265,6 @@ export default function DashboardCollectionDetailPage() {
           <div className="mb-2 flex flex-wrap gap-2">
             <span className="rounded-full bg-[#F0F7EF] px-3 py-1 text-xs font-semibold capitalize text-[#104109]">
               {collection.status}
-            </span>
-            <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-[#6B7280]">
-              {collection.isPublic ? "Public" : "Hidden"}
             </span>
           </div>
           <h1 className="text-3xl font-extrabold text-[#104109]">{collection.title}</h1>
@@ -397,25 +395,33 @@ export default function DashboardCollectionDetailPage() {
             />
           </Field>
           <Field label="Closing date">
-            <Input
-              type="date"
-              value={form.dueAt}
-              onChange={(event) =>
-                setForm((current) => ({ ...current, dueAt: event.target.value }))
-              }
-            />
+            <div className="relative">
+              {!form.dueAt && (
+                <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-[#78716C]">
+                  Select a date
+                </span>
+              )}
+              <Input
+                type="date"
+                name="collection-due-date"
+                autoComplete="off"
+                value={form.dueAt}
+                onChange={(event) =>
+                  setForm((current) => ({ ...current, dueAt: event.target.value }))
+                }
+                className={form.dueAt ? undefined : "collection-date-empty"}
+              />
+            </div>
           </Field>
-          <Field label="Cover image URL">
-            <Input
+          <div className="md:col-span-2">
+            <CollectionCoverField
+              id="edit-cover-image"
               value={form.coverImage}
-              onChange={(event) =>
-                setForm((current) => ({
-                  ...current,
-                  coverImage: event.target.value,
-                }))
+              onChange={(coverImage) =>
+                setForm((current) => ({ ...current, coverImage }))
               }
             />
-          </Field>
+          </div>
           <div className="md:col-span-2">
             <Field label="Description">
               <Textarea
@@ -429,19 +435,6 @@ export default function DashboardCollectionDetailPage() {
               />
             </Field>
           </div>
-          <label className="flex items-center gap-2 text-sm text-[#1C1917]">
-            <input
-              type="checkbox"
-              checked={form.isPublic}
-              onChange={(event) =>
-                setForm((current) => ({
-                  ...current,
-                  isPublic: event.target.checked,
-                }))
-              }
-            />
-            Show this collection publicly
-          </label>
         </div>
         <Button
           onClick={save}

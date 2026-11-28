@@ -13,6 +13,7 @@ import { ArrowLeft } from "lucide-react";
 import { useGeolocationCurrency } from "@/hooks/use-geolocation-currency";
 import { CollectionStepIndicator } from "@/components/collections/CollectionStepIndicator";
 import { CollectionCategoryGrid } from "@/components/collections/CollectionCategoryGrid";
+import { CollectionCoverField } from "@/components/collections/CollectionCoverField";
 import {
   getCollectionCategory,
   type CollectionCategoryId,
@@ -176,7 +177,7 @@ export default function CreateCollectionPage() {
             )}
 
             <form onSubmit={goToReview} className="space-y-5">
-              <div>
+              <div className="space-y-2">
                 <Label className={collectionLabel} htmlFor="title">Title</Label>
                 <Input
                   className="h-12 rounded-full border-[#E7E5E4] text-base text-[#1C1917] placeholder:text-[#78716C]"
@@ -186,7 +187,7 @@ export default function CreateCollectionPage() {
                   required
                 />
               </div>
-              <div>
+              <div className="space-y-2">
                 <Label className={collectionLabel} htmlFor="organiserName">Organiser name</Label>
                 <Input
                   className="h-12 rounded-full border-[#E7E5E4] text-base text-[#1C1917] placeholder:text-[#78716C]"
@@ -196,7 +197,7 @@ export default function CreateCollectionPage() {
                   placeholder="How contributors see you"
                 />
               </div>
-              <div>
+              <div className="space-y-2">
                 <Label className={collectionLabel} htmlFor="description">Tell people more (optional)</Label>
                 <Textarea
                   className="rounded-2xl border-[#E7E5E4] text-base text-[#1C1917] placeholder:text-[#78716C]"
@@ -208,7 +209,7 @@ export default function CreateCollectionPage() {
                 />
               </div>
               <div className="grid sm:grid-cols-2 gap-4">
-                <div>
+                <div className="space-y-2">
                   <Label className={collectionLabel} htmlFor="targetAmount">Target (optional)</Label>
                   <Input
                   className="h-12 rounded-full border-[#E7E5E4] text-base text-[#1C1917] placeholder:text-[#78716C]"
@@ -219,28 +220,33 @@ export default function CreateCollectionPage() {
                     onChange={(e) => setTargetAmount(e.target.value)}
                   />
                 </div>
-                <div>
+                <div className="space-y-2">
                   <Label className={collectionLabel} htmlFor="dueAt">Due by (optional)</Label>
-                  <Input
-                  className="h-12 rounded-full border-[#E7E5E4] text-base text-[#1C1917] placeholder:text-[#78716C]"
-                    id="dueAt"
-                    type="date"
-                    value={dueAt}
-                    onChange={(e) => setDueAt(e.target.value)}
-                  />
+                  <div className="relative">
+                    {!dueAt && (
+                      <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-base text-[#78716C]">
+                        Select a date
+                      </span>
+                    )}
+                    <Input
+                      className={`h-12 rounded-full border-[#E7E5E4] bg-transparent text-base text-[#1C1917] ${
+                        dueAt ? "" : "collection-date-empty"
+                      }`}
+                      id="dueAt"
+                      name="collection-due-date"
+                      type="date"
+                      autoComplete="off"
+                      value={dueAt}
+                      onChange={(e) => setDueAt(e.target.value)}
+                    />
+                  </div>
                 </div>
               </div>
-              <div>
-                <Label className={collectionLabel} htmlFor="coverImage">Cover image URL (optional)</Label>
-                <Input
-                  className="h-12 rounded-full border-[#E7E5E4] text-base text-[#1C1917] placeholder:text-[#78716C]"
-                  id="coverImage"
-                  type="url"
-                  value={coverImage}
-                  onChange={(e) => setCoverImage(e.target.value)}
-                  placeholder="https://..."
-                />
-              </div>
+              <CollectionCoverField
+                id="coverImage"
+                value={coverImage}
+                onChange={setCoverImage}
+              />
 
               <div className="flex gap-3 pt-2">
                 <Button
@@ -313,6 +319,18 @@ export default function CreateCollectionPage() {
                       month: "long",
                       year: "numeric",
                     })}
+                  </dd>
+                </div>
+              )}
+              {coverImage && (
+                <div>
+                  <dt>Cover image</dt>
+                  <dd className="mt-2 overflow-hidden rounded-2xl border border-[#E7E5E4]">
+                    <img
+                      src={coverImage}
+                      alt=""
+                      className="h-40 w-full object-cover"
+                    />
                   </dd>
                 </div>
               )}

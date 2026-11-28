@@ -164,7 +164,7 @@ export function CollectionSupportChainfundit({
                       supportChainfundit ? "text-[#104109]/80" : "text-[#78716C]"
                     )}
                   >
-                    Add any amount you like to support ChainFundIt — thank you!
+                    Please add an amount you would like to support ChainFundIt with - thank you.
                   </p>
                 </div>
                 {supportChainfundit && (
