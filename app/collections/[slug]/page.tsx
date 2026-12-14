@@ -31,6 +31,7 @@ import {
   calculateCollectionCheckoutFees,
   type CollectionPaymentProvider,
 } from "@/lib/collections/checkout-fees";
+import { cn } from "@/lib/utils";
 import { getCollectionCategory, getCollectionCategoryLabel } from "@/lib/collections/categories";
 import {
   collectionBody,
@@ -315,6 +316,7 @@ export default function CollectionDetailPage() {
 
   const formatMoney = (value: number) =>
     formatAmount(value.toString(), currencyCode);
+
 
   const handleShareCollection = async () => {
     if (!collection) return;
@@ -668,7 +670,14 @@ export default function CollectionDetailPage() {
                     onValueChange={setPaymentMethod}
                   >
                     {supportedPaymentMethods.includes("paystack") && (
-                      <div className="flex items-center space-x-3 p-3 border border-[#E7E5E4] rounded-full hover:border-[#104109] transition cursor-pointer">
+                      <div
+                        className={cn(
+                          "flex items-center gap-3 p-3 border rounded-full transition cursor-pointer",
+                          activePaymentMethod === "paystack"
+                            ? "border-[#104109] bg-[#F3F8F2] ring-1 ring-[#104109]/15"
+                            : "border-[#E7E5E4] hover:border-[#104109]/40"
+                        )}
+                      >
                         <RadioGroupItem value="paystack" id="paystack" />
                         <Label
                           htmlFor="paystack"
@@ -679,8 +688,18 @@ export default function CollectionDetailPage() {
                       </div>
                     )}
                     {supportedPaymentMethods.includes("paypal") && (
-                      <div className="flex items-center space-x-3 p-3 border border-[#E7E5E4] rounded-full hover:border-[#104109] transition cursor-pointer">
-                        <RadioGroupItem value="paypal" id="payment-method-paypal" />
+                      <div
+                        className={cn(
+                          "flex items-center gap-3 p-3 border rounded-full transition cursor-pointer",
+                          activePaymentMethod === "paypal"
+                            ? "border-[#104109] bg-[#F3F8F2] ring-1 ring-[#104109]/15"
+                            : "border-[#E7E5E4] hover:border-[#104109]/40"
+                        )}
+                      >
+                        <RadioGroupItem
+                          value="paypal"
+                          id="payment-method-paypal"
+                        />
                         <Label
                           htmlFor="payment-method-paypal"
                           className="cursor-pointer text-sm font-medium text-[#1C1917] flex-1 m-0"
