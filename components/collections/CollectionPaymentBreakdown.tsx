@@ -1,7 +1,10 @@
 "use client";
 
-import type { CollectionCheckoutFees } from "@/lib/collections/checkout-fees";
+import type {
+  CollectionCheckoutFees,
+} from "@/lib/collections/checkout-fees";
 import { collectionLabel } from "@/lib/collections/ui";
+import { cn } from "@/lib/utils";
 
 interface CollectionPaymentBreakdownProps {
   organiserName: string;
@@ -20,19 +23,24 @@ export function CollectionPaymentBreakdown({
       <dl className="space-y-2 text-sm">
         <div className="flex justify-between gap-4 text-[#57534E]">
           <dt>Contribution to {organiserName}</dt>
-          <dd className="font-medium text-[#1C1917] tabular-nums">
+          <dd className="font-medium text-[#1C1917] tabular-nums shrink-0">
             {formatMoney(fees.contributionAmount)}
           </dd>
         </div>
-        <div className="flex justify-between gap-4 text-[#57534E]">
-          <dt>Payment provider fee</dt>
-          <dd className="font-medium text-[#1C1917] tabular-nums">
+        <div
+          className={cn(
+            "flex justify-between gap-4 rounded-xl border px-3 py-2.5 -mx-0.5 text-[#57534E]",
+            "border-[#104109]/25 bg-[#F3F8F2]"
+          )}
+        >
+          <dt className="font-medium text-[#104109]">Payment provider fee</dt>
+          <dd className="font-semibold text-[#104109] tabular-nums shrink-0">
             {formatMoney(fees.providerFee)}
           </dd>
         </div>
         <div className="flex justify-between gap-4 text-[#57534E]">
           <dt>Support ChainFundIt</dt>
-          <dd className="font-medium text-[#1C1917] tabular-nums">
+          <dd className="font-medium text-[#1C1917] tabular-nums shrink-0">
             {formatMoney(fees.platformFee)}
           </dd>
         </div>

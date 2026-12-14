@@ -14,6 +14,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { collectionLabel } from "@/lib/collections/ui";
+import { CollectionPaymentProviderFeesList } from "@/components/collections/CollectionPaymentProviderFees";
 
 interface CollectionSupportChainfunditProps {
   organiserName: string;
@@ -83,9 +84,19 @@ export function CollectionSupportChainfundit({
                   </p>
                   <p>
                     A <strong className="text-[#1C1917]">payment provider fee</strong>{" "}
-                    is added at checkout to cover card processing (Paystack or
-                    PayPal). This applies whether or not you support ChainFundIt.
+                    is added at checkout to cover card processing. It is a
+                    each provider&apos;s published rate (percentage plus any fixed
+                    fee) on your contribution only — not on ChainFundIt support.
+                    This applies whether or not you support ChainFundIt.
                   </p>
+                  <div>
+                    <p className="mb-2 font-semibold text-[#1C1917]">
+                      How each provider calculates the fee
+                    </p>
+                    <CollectionPaymentProviderFeesList
+                      currencyCode={currencyCode}
+                    />
+                  </div>
                   <p>
                     If you choose <strong className="text-[#1C1917]">Yes</strong>{" "}
                     under Support ChainFundIt, you can add any amount you like to
