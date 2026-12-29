@@ -14,8 +14,8 @@ export const collectionSectionTitle =
 export const collectionCardTitle =
   "font-jakarta text-lg font-bold tracking-tight text-[#104109]";
 
-export const collectionBody =
-  "text-lg leading-relaxed text-[#57534E]";
+  export const collectionBody =
+  "text-lg leading-relaxed text-[#57534E] whitespace-pre-line break-words";
 
 export const collectionBodySmall =
   "text-sm leading-relaxed text-[#57534E]";
