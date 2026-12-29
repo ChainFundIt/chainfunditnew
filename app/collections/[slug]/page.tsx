@@ -378,11 +378,11 @@ export default function CollectionDetailPage() {
   const CategoryIcon = categoryMeta?.icon;
   const dueLabel = collection.dueAt
     ? new Date(collection.dueAt).toLocaleDateString("en-GB", {
-        weekday: "short",
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      })
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    })
     : null;
 
   return (
@@ -415,7 +415,7 @@ export default function CollectionDetailPage() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          <div className="lg:col-span-7 space-y-6 order-2 lg:order-1">
+          <div className="lg:col-span-7 space-y-6 order-1 lg:order-1">
             <section className="bg-white border border-[#e5ebe3] rounded-3xl shadow-sm overflow-hidden">
               <div className="grid md:grid-cols-2 gap-0">
                 <div className="p-6 md:p-8 flex flex-col justify-center">
@@ -497,10 +497,13 @@ export default function CollectionDetailPage() {
                   About this collection
                 </h2>
                 {collection.description && (
-                  <p className={collectionBody}>
+                  <p className={collectionBody} onLoad={() => {
+                    console.log("collection.description", collection.description);
+                  }}>
                     {collection.description}
                   </p>
                 )}
+                
               </div>
             </section>
 
@@ -543,220 +546,218 @@ export default function CollectionDetailPage() {
                 </ul>
               )}
             </section>
-
-            <CollectionFaq />
           </div>
 
-          <div className="lg:col-span-5 order-1 lg:order-2">
+          <div className="lg:col-span-5 order-2 lg:order-2">
             <div className="bg-white rounded-3xl p-6 md:p-8 border border-[#e5ebe3] shadow-md lg:sticky lg:top-24">
               {collection.status === "active" ? (
-              <>
-              <h2 className="font-jakarta text-xl font-bold tracking-tight text-[#104109] md:text-2xl mb-6">
-                Contribute
-              </h2>
+                <>
+                  <h2 className="font-jakarta text-xl font-bold tracking-tight text-[#104109] md:text-2xl mb-6">
+                    Contribute
+                  </h2>
 
-              <form onSubmit={handleDonate} className="space-y-6">
-                <div className="space-y-2">
-                  <Label htmlFor="contribution-amount" className={collectionLabel}>
-                    Contribution amount ({currencyCode})
-                  </Label>
-                  <Input
-                    id="contribution-amount"
-                    type="number"
-                    inputMode="decimal"
-                    placeholder={`Enter amount in ${currencyCode}`}
-                    value={contributionAmount}
-                    onChange={(e) => setContributionAmount(e.target.value)}
-                    min="0"
-                    step={currencyCode === "NGN" ? "1" : "0.01"}
-                    required
-                    className="h-12 rounded-full border-[#E7E5E4] text-base text-[#1C1917] placeholder:text-[#78716C]"
-                  />
-                </div>
+                  <form onSubmit={handleDonate} className="space-y-6">
+                    <div className="space-y-2">
+                      <Label htmlFor="contribution-amount" className={collectionLabel}>
+                        Contribution amount ({currencyCode})
+                      </Label>
+                      <Input
+                        id="contribution-amount"
+                        type="number"
+                        inputMode="decimal"
+                        placeholder={`Enter amount in ${currencyCode}`}
+                        value={contributionAmount}
+                        onChange={(e) => setContributionAmount(e.target.value)}
+                        min="0"
+                        step={currencyCode === "NGN" ? "1" : "0.01"}
+                        required
+                        className="h-12 rounded-full border-[#E7E5E4] text-base text-[#1C1917] placeholder:text-[#78716C]"
+                      />
+                    </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="message" className={collectionLabel}>
-                    Leave a message? (optional)
-                  </Label>
-                  <Textarea
-                    id="message"
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Enter your message..."
-                    rows={3}
-                    className="rounded-2xl border-[#E7E5E4] text-base text-[#1C1917] placeholder:text-[#78716C]"
-                  />
-                </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="message" className={collectionLabel}>
+                        Leave a message? (optional)
+                      </Label>
+                      <Textarea
+                        id="message"
+                        value={message}
+                        onChange={(e) => setMessage(e.target.value)}
+                        placeholder="Enter your message..."
+                        rows={3}
+                        className="rounded-2xl border-[#E7E5E4] text-base text-[#1C1917] placeholder:text-[#78716C]"
+                      />
+                    </div>
 
-                {/* Anonymous Donation */}
-                <div className="flex items-center space-x-3 py-3 border-y border-gray-200">
-                  <input
-                    type="checkbox"
-                    id="anonymous"
-                    checked={isAnonymous}
-                    onChange={(e) => setIsAnonymous(e.target.checked)}
-                    className="rounded w-4 h-4 border-gray-300 text-[#59AD4A]"
-                  />
-                  <Label
-                    htmlFor="anonymous"
-                    className="cursor-pointer text-sm font-medium text-[#57534E]"
-                  >
-                    Hide my name from public view
-                  </Label>
-                </div>
-
-                {collection && (
-                  <CollectionSupportChainfundit
-                    organiserName={collection.organiserName}
-                    currencyCode={currencyCode}
-                    supportChainfundit={supportChainfundit}
-                    supportAmount={chainfunditSupportAmount}
-                    onSupportChange={setSupportChainfundit}
-                    onSupportAmountChange={setChainfunditSupportAmount}
-                  />
-                )}
-
-                {collection && (
-                  <CollectionPaymentBreakdown
-                    organiserName={collection.organiserName}
-                    fees={checkoutFees}
-                    formatMoney={formatMoney}
-                  />
-                )}
-
-                <div className="space-y-3 pt-2 border-t border-[#E7E5E4]">
-                  <div className="space-y-2">
-                    <Label htmlFor="donorName" className={collectionLabel}>
-                      Full name
-                    </Label>
-                    <Input
-                      type="text"
-                      id="donorName"
-                      value={donorName}
-                      onChange={(e) => setDonorName(e.target.value)}
-                      placeholder="Clare Jones"
-                      disabled={isAnonymous}
-                      className="h-12 rounded-full border-[#E7E5E4] text-base text-[#1C1917] placeholder:text-[#78716C]"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="donorEmail" className={collectionLabel}>
-                      Email address <span className="text-destructive">*</span>
-                    </Label>
-                    <Input
-                      type="email"
-                      id="donorEmail"
-                      value={donorEmail}
-                      onChange={(e) => setDonorEmail(e.target.value)}
-                      placeholder="clare@example.com"
-                      required
-                      className="h-12 rounded-full border-[#E7E5E4] text-base text-[#1C1917] placeholder:text-[#78716C]"
-                    />
-                  </div>
-                </div>
-
-                {/* Payment Method */}
-                <div className="space-y-3">
-                  <Label className={collectionLabel}>
-                    Payment method
-                  </Label>
-                  {!paymentOptionsReady || !activePaymentMethod ? (
-                    <p className={collectionBodySmall}>
-                      Loading payment options…
-                    </p>
-                  ) : (
-                  <RadioGroup
-                    value={activePaymentMethod}
-                    onValueChange={setPaymentMethod}
-                  >
-                    {supportedPaymentMethods.includes("paystack") && (
-                      <div
-                        className={cn(
-                          "flex items-center gap-3 p-3 border rounded-full transition cursor-pointer",
-                          activePaymentMethod === "paystack"
-                            ? "border-[#104109] bg-[#F3F8F2] ring-1 ring-[#104109]/15"
-                            : "border-[#E7E5E4] hover:border-[#104109]/40"
-                        )}
+                    {/* Anonymous Donation */}
+                    <div className="flex items-center space-x-3 py-3 border-y border-gray-200">
+                      <input
+                        type="checkbox"
+                        id="anonymous"
+                        checked={isAnonymous}
+                        onChange={(e) => setIsAnonymous(e.target.checked)}
+                        className="rounded w-4 h-4 border-gray-300 text-[#59AD4A]"
+                      />
+                      <Label
+                        htmlFor="anonymous"
+                        className="cursor-pointer text-sm font-medium text-[#57534E]"
                       >
-                        <RadioGroupItem value="paystack" id="paystack" />
-                        <Label
-                          htmlFor="paystack"
-                          className="cursor-pointer text-sm font-medium text-[#1C1917] flex-1 m-0"
-                        >
-                          Paystack
-                        </Label>
-                      </div>
+                        Hide my name from public view
+                      </Label>
+                    </div>
+
+                    {collection && (
+                      <CollectionSupportChainfundit
+                        organiserName={collection.organiserName}
+                        currencyCode={currencyCode}
+                        supportChainfundit={supportChainfundit}
+                        supportAmount={chainfunditSupportAmount}
+                        onSupportChange={setSupportChainfundit}
+                        onSupportAmountChange={setChainfunditSupportAmount}
+                      />
                     )}
-                    {supportedPaymentMethods.includes("paypal") && (
-                      <div
-                        className={cn(
-                          "flex items-center gap-3 p-3 border rounded-full transition cursor-pointer",
-                          activePaymentMethod === "paypal"
-                            ? "border-[#104109] bg-[#F3F8F2] ring-1 ring-[#104109]/15"
-                            : "border-[#E7E5E4] hover:border-[#104109]/40"
-                        )}
-                      >
-                        <RadioGroupItem
-                          value="paypal"
-                          id="payment-method-paypal"
+
+                    {collection && (
+                      <CollectionPaymentBreakdown
+                        organiserName={collection.organiserName}
+                        fees={checkoutFees}
+                        formatMoney={formatMoney}
+                      />
+                    )}
+
+                    <div className="space-y-3 pt-2 border-t border-[#E7E5E4]">
+                      <div className="space-y-2">
+                        <Label htmlFor="donorName" className={collectionLabel}>
+                          Full name
+                        </Label>
+                        <Input
+                          type="text"
+                          id="donorName"
+                          value={donorName}
+                          onChange={(e) => setDonorName(e.target.value)}
+                          placeholder="Clare Jones"
+                          disabled={isAnonymous}
+                          className="h-12 rounded-full border-[#E7E5E4] text-base text-[#1C1917] placeholder:text-[#78716C]"
                         />
-                        <Label
-                          htmlFor="payment-method-paypal"
-                          className="cursor-pointer text-sm font-medium text-[#1C1917] flex-1 m-0"
-                        >
-                          PayPal
-                        </Label>
                       </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="donorEmail" className={collectionLabel}>
+                          Email address <span className="text-destructive">*</span>
+                        </Label>
+                        <Input
+                          type="email"
+                          id="donorEmail"
+                          value={donorEmail}
+                          onChange={(e) => setDonorEmail(e.target.value)}
+                          placeholder="clare@example.com"
+                          required
+                          className="h-12 rounded-full border-[#E7E5E4] text-base text-[#1C1917] placeholder:text-[#78716C]"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Payment Method */}
+                    <div className="space-y-3">
+                      <Label className={collectionLabel}>
+                        Payment method
+                      </Label>
+                      {!paymentOptionsReady || !activePaymentMethod ? (
+                        <p className={collectionBodySmall}>
+                          Loading payment options…
+                        </p>
+                      ) : (
+                        <RadioGroup
+                          value={activePaymentMethod}
+                          onValueChange={setPaymentMethod}
+                        >
+                          {supportedPaymentMethods.includes("paystack") && (
+                            <div
+                              className={cn(
+                                "flex items-center gap-3 p-3 border rounded-full transition cursor-pointer",
+                                activePaymentMethod === "paystack"
+                                  ? "border-[#104109] bg-[#F3F8F2] ring-1 ring-[#104109]/15"
+                                  : "border-[#E7E5E4] hover:border-[#104109]/40"
+                              )}
+                            >
+                              <RadioGroupItem value="paystack" id="paystack" />
+                              <Label
+                                htmlFor="paystack"
+                                className="cursor-pointer text-sm font-medium text-[#1C1917] flex-1 m-0"
+                              >
+                                Paystack
+                              </Label>
+                            </div>
+                          )}
+                          {supportedPaymentMethods.includes("paypal") && (
+                            <div
+                              className={cn(
+                                "flex items-center gap-3 p-3 border rounded-full transition cursor-pointer",
+                                activePaymentMethod === "paypal"
+                                  ? "border-[#104109] bg-[#F3F8F2] ring-1 ring-[#104109]/15"
+                                  : "border-[#E7E5E4] hover:border-[#104109]/40"
+                              )}
+                            >
+                              <RadioGroupItem
+                                value="paypal"
+                                id="payment-method-paypal"
+                              />
+                              <Label
+                                htmlFor="payment-method-paypal"
+                                className="cursor-pointer text-sm font-medium text-[#1C1917] flex-1 m-0"
+                              >
+                                PayPal
+                              </Label>
+                            </div>
+                          )}
+                        </RadioGroup>
+                      )}
+                    </div>
+
+                    {/* Security Badge */}
+                    <div className="flex items-center gap-2 text-sm font-medium text-[#104109] p-3 border border-[#104109]/20 bg-[#F3F8F2] rounded-full">
+                      <Shield className="h-4 w-4 flex-shrink-0" />
+                      <span>Secure and encrypted payment</span>
+                    </div>
+
+                    {activePaymentMethod === "paypal" ? (
+                      <div className="rounded-xl border border-gray-200 bg-white p-3">
+                        <p className={`mb-3 ${collectionBodySmall}`}>
+                          Complete your donation with PayPal below.
+                        </p>
+                        <PayPalOrderButtons
+                          amount={
+                            hasValidContribution
+                              ? checkoutFees.totalCharged
+                              : contributionAmount
+                          }
+                          currency={currencyCode}
+                          label={collection?.title || "Collection contribution"}
+                          disabled={!canSubmitContribution || !donorEmail}
+                          createOrderRequest={createPayPalOrder}
+                          captureOrderRequest={capturePayPalOrder}
+                          onError={(message) => toast.error(message)}
+                        />
+                      </div>
+                    ) : (
+                      <Button
+                        type="submit"
+                        disabled={
+                          donating ||
+                          !canSubmitContribution ||
+                          !paymentOptionsReady
+                        }
+                        className={`${collectionBtnPrimary} w-full`}
+                        size="lg"
+                      >
+                        {donating
+                          ? "Processing..."
+                          : canSubmitContribution
+                            ? `Pay ${formatMoney(checkoutFees.totalCharged)}`
+                            : "Contribute"}
+                      </Button>
                     )}
-                  </RadioGroup>
-                  )}
-                </div>
-
-                {/* Security Badge */}
-                <div className="flex items-center gap-2 text-sm font-medium text-[#104109] p-3 border border-[#104109]/20 bg-[#F3F8F2] rounded-full">
-                  <Shield className="h-4 w-4 flex-shrink-0" />
-                  <span>Secure and encrypted payment</span>
-                </div>
-
-                {activePaymentMethod === "paypal" ? (
-                  <div className="rounded-xl border border-gray-200 bg-white p-3">
-                    <p className={`mb-3 ${collectionBodySmall}`}>
-                      Complete your donation with PayPal below.
-                    </p>
-                    <PayPalOrderButtons
-                      amount={
-                        hasValidContribution
-                          ? checkoutFees.totalCharged
-                          : contributionAmount
-                      }
-                      currency={currencyCode}
-                      label={collection?.title || "Collection contribution"}
-                      disabled={!canSubmitContribution || !donorEmail}
-                      createOrderRequest={createPayPalOrder}
-                      captureOrderRequest={capturePayPalOrder}
-                      onError={(message) => toast.error(message)}
-                    />
-                  </div>
-                ) : (
-                  <Button
-                    type="submit"
-                    disabled={
-                      donating ||
-                      !canSubmitContribution ||
-                      !paymentOptionsReady
-                    }
-                    className={`${collectionBtnPrimary} w-full`}
-                    size="lg"
-                  >
-                    {donating
-                      ? "Processing..."
-                      : canSubmitContribution
-                        ? `Pay ${formatMoney(checkoutFees.totalCharged)}`
-                        : "Contribute"}
-                  </Button>
-                )}
-              </form>
-              </>
+                  </form>
+                </>
               ) : (
                 <>
                   <h2 className="font-jakarta text-xl font-bold tracking-tight text-[#104109] md:text-2xl mb-3">
@@ -767,6 +768,9 @@ export default function CollectionDetailPage() {
                   </p>
                 </>
               )}
+              <div className="mt-6">
+                <CollectionFaq />
+              </div>
             </div>
           </div>
         </div>
